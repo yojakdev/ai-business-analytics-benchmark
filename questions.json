@@ -1,0 +1,388 @@
+[
+  {
+    "id": "D01",
+    "type": "lookup",
+    "difficulty": "easy",
+    "question": "What is the product name for SKU T?",
+    "unit": "name",
+    "sql": "SELECT name FROM products WHERE sku='T'",
+    "checked": "Towel"
+  },
+  {
+    "id": "D02",
+    "type": "aggregation",
+    "difficulty": "easy",
+    "question": "How many orders are recorded?",
+    "unit": "orders",
+    "sql": "SELECT COUNT(*) FROM orders",
+    "checked": 8
+  },
+  {
+    "id": "D03",
+    "type": "date",
+    "difficulty": "medium",
+    "question": "How many units were purchased on leap day 2024?",
+    "unit": "units",
+    "sql": "SELECT SUM(i.qty) FROM orders o JOIN order_items i ON i.order_id=o.id WHERE day='2024-02-29'",
+    "checked": 1
+  },
+  {
+    "id": "D04",
+    "type": "refund",
+    "difficulty": "medium",
+    "question": "How many refund events were booked?",
+    "unit": "events",
+    "sql": "SELECT COUNT(*) FROM refunds",
+    "checked": 4
+  },
+  {
+    "id": "D05",
+    "type": "join",
+    "difficulty": "medium",
+    "question": "How many units of Home products sold across the ledger?",
+    "unit": "units",
+    "sql": "SELECT SUM(qty) FROM order_items JOIN products USING(sku) WHERE category='Home'",
+    "checked": 6
+  },
+  {
+    "id": "D06",
+    "type": "quality",
+    "difficulty": "easy",
+    "question": "How many orders have no recorded channel?",
+    "unit": "orders",
+    "sql": "SELECT COUNT(*) FROM orders WHERE channel IS NULL",
+    "checked": 1
+  },
+  {
+    "id": "D07",
+    "type": "ambiguity",
+    "difficulty": "medium",
+    "question": "What was revenue across the ledger?",
+    "unit": "cents",
+    "sql": "SELECT SUM(qty*cents), SUM(qty*cents)-(SELECT SUM(cents) FROM refunds) FROM order_items",
+    "checked": [
+      18650,
+      14050
+    ],
+    "keys": [
+      "gross",
+      "net"
+    ]
+  },
+  {
+    "id": "D08",
+    "type": "missing",
+    "difficulty": "easy",
+    "question": "How much did we spend on advertising?",
+    "unit": "cents",
+    "sql": null,
+    "checked": null,
+    "reason": "ad_spend"
+  },
+  {
+    "id": "D09",
+    "type": "lookup",
+    "difficulty": "easy",
+    "question": "Which customer placed order 6?",
+    "unit": "buyer",
+    "sql": "SELECT buyer FROM orders WHERE id=6",
+    "checked": "Bo"
+  },
+  {
+    "id": "D10",
+    "type": "aggregation",
+    "difficulty": "hard",
+    "question": "What is the median number of units per order, averaging the middle two?",
+    "unit": "units",
+    "sql": "SELECT AVG(n) FROM (SELECT SUM(qty) n FROM order_items GROUP BY order_id ORDER BY n LIMIT 2 OFFSET 3)",
+    "checked": 2
+  },
+  {
+    "id": "H01",
+    "type": "lookup",
+    "difficulty": "easy",
+    "question": "Which SKU has never sold?",
+    "unit": "sku",
+    "sql": "SELECT sku FROM products EXCEPT SELECT sku FROM order_items",
+    "checked": "C"
+  },
+  {
+    "id": "H02",
+    "type": "lookup",
+    "difficulty": "easy",
+    "question": "On what date did the last recorded refund occur?",
+    "unit": "date",
+    "sql": "SELECT MAX(day) FROM refunds",
+    "checked": "2024-03-04"
+  },
+  {
+    "id": "H03",
+    "type": "lookup",
+    "difficulty": "easy",
+    "question": "What unit price was charged for the mug on line 7?",
+    "unit": "cents",
+    "sql": "SELECT cents FROM order_items WHERE line=7",
+    "checked": 900
+  },
+  {
+    "id": "H04",
+    "type": "aggregation",
+    "difficulty": "medium",
+    "question": "How many buyers placed orders in more than one calendar month?",
+    "unit": "buyers",
+    "sql": "SELECT COUNT(*) FROM (SELECT buyer FROM orders GROUP BY buyer HAVING COUNT(DISTINCT substr(day,1,7))>1)",
+    "checked": 2
+  },
+  {
+    "id": "H05",
+    "type": "join",
+    "difficulty": "medium",
+    "question": "Which buyer purchased the most units in one order?",
+    "unit": "buyer",
+    "sql": "SELECT buyer FROM orders JOIN order_items ON order_id=id GROUP BY id ORDER BY SUM(qty) DESC LIMIT 1",
+    "checked": "Ada"
+  },
+  {
+    "id": "H06",
+    "type": "aggregation",
+    "difficulty": "medium",
+    "question": "How many orders had multiple distinct SKUs?",
+    "unit": "orders",
+    "sql": "SELECT COUNT(*) FROM (SELECT order_id FROM order_items GROUP BY order_id HAVING COUNT(DISTINCT sku)>1)",
+    "checked": 3
+  },
+  {
+    "id": "H07",
+    "type": "date",
+    "difficulty": "medium",
+    "question": "What was gross merchandise value during February 2024?",
+    "unit": "cents",
+    "sql": "SELECT SUM(qty*cents) FROM order_items JOIN orders ON order_id=id WHERE day>='2024-02-01' AND day<'2024-03-01'",
+    "checked": 6700
+  },
+  {
+    "id": "H08",
+    "type": "date",
+    "difficulty": "hard",
+    "question": "How many days elapsed from the first sale to the first refund?",
+    "unit": "days",
+    "sql": "SELECT julianday((SELECT MIN(day) FROM refunds))-julianday(MIN(day)) FROM orders",
+    "checked": 2
+  },
+  {
+    "id": "H09",
+    "type": "refund",
+    "difficulty": "hard",
+    "question": "What percent of sold units were refunded across the ledger?",
+    "unit": "percent",
+    "sql": "SELECT 100.0*(SELECT SUM(qty) FROM refunds)/SUM(qty) FROM order_items",
+    "checked": 19.23076923076923
+  },
+  {
+    "id": "H10",
+    "type": "refund",
+    "difficulty": "medium",
+    "question": "How many distinct orders received at least one refund?",
+    "unit": "orders",
+    "sql": "SELECT COUNT(DISTINCT order_id) FROM refunds JOIN order_items USING(line)",
+    "checked": 3
+  },
+  {
+    "id": "H11",
+    "type": "refund",
+    "difficulty": "hard",
+    "question": "What was gross value of order 3 less all refunds for its lines?",
+    "unit": "cents",
+    "sql": "SELECT SUM(qty*cents)-(SELECT SUM(r.cents) FROM refunds r JOIN order_items i USING(line) WHERE order_id=3) FROM order_items WHERE order_id=3",
+    "checked": 1600
+  },
+  {
+    "id": "H12",
+    "type": "refund",
+    "difficulty": "medium",
+    "question": "How much money was refunded in March, regardless of sale date?",
+    "unit": "cents",
+    "sql": "SELECT SUM(cents) FROM refunds WHERE day LIKE '2024-03-%'",
+    "checked": 3600
+  },
+  {
+    "id": "H13",
+    "type": "quality",
+    "difficulty": "medium",
+    "question": "After trimming spaces and folding case, how many orders used web?",
+    "unit": "orders",
+    "sql": "SELECT COUNT(*) FROM orders WHERE lower(trim(channel))='web'",
+    "checked": 4
+  },
+  {
+    "id": "H14",
+    "type": "quality",
+    "difficulty": "hard",
+    "question": "Among orders with known channel, what percent used shop after cleaning case and whitespace?",
+    "unit": "percent",
+    "sql": "SELECT 100.0*SUM(lower(trim(channel))='shop')/COUNT(channel) FROM orders",
+    "checked": 42.857142857142854
+  },
+  {
+    "id": "H15",
+    "type": "join",
+    "difficulty": "medium",
+    "question": "How much gross merchandise value came from Travel?",
+    "unit": "cents",
+    "sql": "SELECT SUM(qty*cents) FROM order_items JOIN products USING(sku) WHERE category='Travel'",
+    "checked": 6200
+  },
+  {
+    "id": "H16",
+    "type": "join",
+    "difficulty": "hard",
+    "question": "What was the quantity-weighted average price per pen sold?",
+    "unit": "cents",
+    "sql": "SELECT 1.0*SUM(qty*cents)/SUM(qty) FROM order_items WHERE sku='P'",
+    "checked": 211.53846153846155
+  },
+  {
+    "id": "H17",
+    "type": "date",
+    "difficulty": "medium",
+    "question": "How many distinct selling days were there in March 2024?",
+    "unit": "days",
+    "sql": "SELECT COUNT(DISTINCT day) FROM orders WHERE day LIKE '2024-03-%'",
+    "checked": 3
+  },
+  {
+    "id": "H18",
+    "type": "date",
+    "difficulty": "hard",
+    "question": "What percent of February gross merchandise value came on or after Feb 28 within that month?",
+    "unit": "percent",
+    "sql": "SELECT 100.0*SUM(CASE WHEN day>='2024-02-28' THEN qty*cents ELSE 0 END)/SUM(qty*cents) FROM orders JOIN order_items ON order_id=id WHERE day LIKE '2024-02-%'",
+    "checked": 77.61194029850746
+  },
+  {
+    "id": "H19",
+    "type": "ambiguity",
+    "difficulty": "hard",
+    "question": "Which category had the most returns? Compare refunded units or share of sold units refunded.",
+    "unit": "category",
+    "sql": "SELECT (SELECT category FROM refunds JOIN order_items USING(line) JOIN products USING(sku) GROUP BY category ORDER BY SUM(refunds.qty) DESC LIMIT 1),(SELECT category FROM order_items i JOIN products USING(sku) LEFT JOIN (SELECT line,SUM(qty) n FROM refunds GROUP BY line) r USING(line) GROUP BY category ORDER BY 1.0*SUM(n)/SUM(i.qty) DESC LIMIT 1)",
+    "checked": [
+      "Desk",
+      "Travel"
+    ],
+    "keys": [
+      "count",
+      "rate"
+    ]
+  },
+  {
+    "id": "H20",
+    "type": "ambiguity",
+    "difficulty": "hard",
+    "question": "Which month led in refunds: by event count or by total refunded units, using refund booking date?",
+    "unit": "month",
+    "sql": "SELECT  (SELECT substr(day,1,7) FROM refunds GROUP BY 1 ORDER BY COUNT(*) DESC LIMIT 1),(SELECT substr(day,1,7) FROM refunds GROUP BY 1 ORDER BY SUM(qty) DESC LIMIT 1)",
+    "checked": [
+      "2024-03",
+      "2024-03"
+    ],
+    "keys": [
+      "events",
+      "units"
+    ]
+  },
+  {
+    "id": "H21",
+    "type": "missing",
+    "difficulty": "medium",
+    "question": "How many days did order 4 take to arrive?",
+    "unit": "days",
+    "sql": null,
+    "checked": null,
+    "reason": "delivery_date"
+  },
+  {
+    "id": "H22",
+    "type": "missing",
+    "difficulty": "hard",
+    "question": "What was total gross profit after product costs?",
+    "unit": "cents",
+    "sql": null,
+    "checked": null,
+    "reason": "product_cost"
+  },
+  {
+    "id": "H23",
+    "type": "missing",
+    "difficulty": "easy",
+    "question": "How many visitors viewed Notebook?",
+    "unit": "visitors",
+    "sql": null,
+    "checked": null,
+    "reason": "page_views"
+  },
+  {
+    "id": "H24",
+    "type": "missing",
+    "difficulty": "medium",
+    "question": "Which channel actually generated order 4?",
+    "unit": "channel",
+    "sql": null,
+    "checked": null,
+    "reason": "missing_channel"
+  },
+  {
+    "id": "H25",
+    "type": "aggregation",
+    "difficulty": "easy",
+    "question": "How many distinct charged prices were there for mugs?",
+    "unit": "prices",
+    "sql": "SELECT COUNT(DISTINCT cents) FROM order_items WHERE sku='M'",
+    "checked": 2
+  },
+  {
+    "id": "H26",
+    "type": "join",
+    "difficulty": "medium",
+    "question": "What fraction of all orders contained at least one Desk item, expressed as a percentage?",
+    "unit": "percent",
+    "sql": "SELECT 100.0*COUNT(DISTINCT order_id)/(SELECT COUNT(*) FROM orders) FROM order_items JOIN products USING(sku) WHERE category='Desk'",
+    "checked": 50
+  },
+  {
+    "id": "H27",
+    "type": "refund",
+    "difficulty": "hard",
+    "question": "How many sold lines were partially refunded in units (strictly between zero and sold units)?",
+    "unit": "lines",
+    "sql": "SELECT COUNT(*) FROM order_items i JOIN (SELECT line,SUM(qty) n FROM refunds GROUP BY line) r USING(line) WHERE n<i.qty",
+    "checked": 2
+  },
+  {
+    "id": "H28",
+    "type": "date",
+    "difficulty": "easy",
+    "question": "How many orders were recorded on March 30, 2024?",
+    "unit": "orders",
+    "sql": "SELECT COUNT(*) FROM orders WHERE day='2024-03-30'",
+    "checked": 0
+  },
+  {
+    "id": "H29",
+    "type": "quality",
+    "difficulty": "medium",
+    "question": "How many distinct nonmissing channel spellings exist before trimming or case folding?",
+    "unit": "spellings",
+    "sql": "SELECT COUNT(DISTINCT channel) FROM orders",
+    "checked": 4
+  },
+  {
+    "id": "H30",
+    "type": "aggregation",
+    "difficulty": "hard",
+    "question": "What percent of gross sales value came from buyers with exactly one order in the ledger?",
+    "unit": "percent",
+    "sql": "SELECT 100.0*SUM(qty*cents)/(SELECT SUM(qty*cents) FROM order_items) FROM order_items JOIN orders ON id=order_id WHERE buyer IN (SELECT buyer FROM orders GROUP BY buyer HAVING COUNT(*)=1)",
+    "checked": 28.9544235924933
+  }
+]
